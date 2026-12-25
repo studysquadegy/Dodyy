@@ -12,8 +12,6 @@
 *{font-family:'Cairo',sans-serif} body{background:#0B0F14;color:#fff}
 .card{background:#151B24;border:1px solid #222E3D;border-radius:20px}
 .btn-main{background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:14px}
-.tree{font-size:32px;animation:pop .4s}
-@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 .tab-active{background:#22c55e!important;color:#000!important}
 .chat-me{background:#22c55e;color:#000;border-radius:16px 16px 4px 16px}
 .chat-other{background:#1F2937;border-radius:16px 16px 16px 4px}
@@ -22,23 +20,19 @@ input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!impo
 </head>
 <body class="pb-28">
 
-<!-- LOGIN -->
 <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
   <div class="card w-full max-w-md p-6 text-center">
     <div class="text-6xl mb-2">🌳</div>
     <h1 class="text-4xl font-black">dodyy</h1>
-    <p class="text-gray-400 text-sm mt-1">لـ hefzyy و nodyy بس 🔒</p>
-    <input id="loginId" placeholder="الـ ID بتاعك - hefzyy / nodyy" class="mt-6">
+    <p class="text-gray-400 text-sm mt-1">لـ hamodyy و nodyy بس 🔒</p>
+    <input id="loginId" placeholder="الـ ID بتاعك - hamodyy / nodyy" class="mt-6">
     <input id="loginPass" type="password" placeholder="الباسورد" class="mt-3">
     <button onclick="login()" class="btn-main w-full py-3 font-bold mt-4">دخول الروم 🚀</button>
     <p id="loginError" class="text-red-400 text-sm mt-3 hidden">ID أو باسورد غلط ❌</p>
-    <p class="text-xs text-gray-500 mt-4">لو انت مش hefzyy أو nodyy مش هتعرف تدخل</p>
   </div>
 </div>
 
-<!-- APP -->
 <div id="appScreen" class="hidden max-w-5xl mx-auto p-3 md:p-5">
-  <!-- HEADER -->
   <div class="flex justify-between items-center">
     <div><h1 class="text-2xl font-black">🌳 dodyy</h1><p id="helloUser" class="text-gray-400 text-sm"></p></div>
     <div class="flex gap-2">
@@ -48,7 +42,6 @@ input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!impo
     </div>
   </div>
 
-  <!-- TABS -->
   <div class="flex gap-2 mt-4 overflow-x-auto pb-1">
     <button onclick="showTab('focus')" id="tab-focus" class="tab-active bg-[#1F2937] px-4 py-2 rounded-full whitespace-nowrap font-bold">🎯 التركيز</button>
     <button onclick="showTab('chat')" id="tab-chat" class="bg-[#1F2937] px-4 py-2 rounded-full whitespace-nowrap font-bold">💬 الشات</button>
@@ -58,10 +51,8 @@ input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!impo
     <button onclick="showTab('forest')" id="tab-forest" class="bg-[#1F2937] px-4 py-2 rounded-full whitespace-nowrap font-bold">🌳 غابتي</button>
   </div>
 
-  <!-- FOCUS -->
   <div id="page-focus">
     <div class="grid md:grid-cols-2 gap-4 mt-4">
-      <!-- MY TIMER -->
       <div class="card p-5 text-center">
         <p class="text-gray-400 text-sm">انت - <span id="myNameLabel"></span></p>
         <div id="myTimer" class="text-6xl font-black my-3 tracking-widest">00:00:00</div>
@@ -80,7 +71,6 @@ input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!impo
           <span>🌳 شجر: <b id="myTrees">0</b></span><span>⭐ نقاط: <b id="myPoints">0</b></span><span>⏱️ اليوم: <b id="myTodayMin">0</b> د</span>
         </div>
       </div>
-      <!-- PARTNER -->
       <div class="card p-5">
         <div class="flex justify-between"><h3 class="font-black">صاحبك لايف 🟢</h3><span id="partnerStatus" class="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">...</span></div>
         <div class="text-center mt-4">
@@ -89,16 +79,13 @@ input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!impo
           <p class="text-sm mt-2">بيذاكر: <b id="partnerSubject" class="text-green-400">-</b> - <span id="partnerTopic">-</span></p>
           <p class="text-sm mt-1">🌳 <b id="partnerTrees">0</b> | ⭐ <b id="partnerPoints">0</b> | 🔥 <b id="partnerStreak">0</b></p>
         </div>
-        <div class="bg-[#0B0F14] rounded-xl p-3 mt-4 text-sm">
-          <p class="text-gray-400">آخر نشاط:</p><p id="partnerLast" class="font-bold">-</p>
-        </div>
+        <div class="bg-[#0B0F14] rounded-xl p-3 mt-4 text-sm"><p class="text-gray-400">آخر نشاط:</p><p id="partnerLast" class="font-bold">-</p></div>
         <button onclick="showTab('chat')" class="w-full bg-[#222E3D] py-2.5 rounded-xl mt-3 font-bold">ابعتله رسالة 💬</button>
       </div>
     </div>
     <div class="card p-4 mt-4"><h3 class="font-black mb-2">🌳 غابتنا احنا الاتنين</h3><div id="forestPreview" class="text-3xl leading-relaxed">🌱</div></div>
   </div>
 
-  <!-- CHAT -->
   <div id="page-chat" class="hidden">
     <div class="card p-4 mt-4">
       <h3 class="font-black">💬 شات dodyy - انتوا الاتنين بس</h3>
@@ -111,17 +98,14 @@ input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!impo
         <button id="recBtn" onclick="toggleVoice()" class="flex-1 bg-red-500/20 text-red-400 py-2.5 rounded-xl font-bold">🎤 اضغط لتسجيل فويس نوت</button>
         <span id="recTime" class="hidden text-red-400 font-bold py-2">● 00:00</span>
       </div>
-      <p class="text-xs text-gray-500 mt-2">الفويس نوت بيتبعت للتاني على طول وبيسمعه من الشات</p>
     </div>
   </div>
 
-  <!-- BOARD -->
   <div id="page-board" class="hidden">
     <div class="grid md:grid-cols-2 gap-4 mt-4" id="boardCards"></div>
     <div class="card p-4 mt-4"><h3 class="font-black">📊 مقارنة اليوم</h3><div id="compareBars" class="mt-3 space-y-3"></div></div>
   </div>
 
-  <!-- CHALLENGES -->
   <div id="page-challenges" class="hidden">
     <div class="card p-4 mt-4">
       <h3 class="font-black">⚡ حط تحدي جديد</h3>
@@ -130,7 +114,6 @@ input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!impo
     <div id="challengesList" class="space-y-3 mt-4"></div>
   </div>
 
-  <!-- SCHEDULE -->
   <div id="page-schedule" class="hidden">
     <div class="card p-4 mt-4">
       <h3 class="font-black">📅 اعمل جدول</h3>
@@ -144,7 +127,6 @@ input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!impo
     <div id="scheduleList" class="space-y-2 mt-4"></div>
   </div>
 
-  <!-- FOREST -->
   <div id="page-forest" class="hidden">
     <div class="card p-5 mt-4 text-center">
       <h3 class="font-black text-xl">🌳 غابتك يا <span id="forestName"></span></h3>
@@ -156,7 +138,6 @@ input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!impo
 </div>
 
 <script>
-// ===== FIREBASE - غير دول ببيانات مشروعك لو عايز أونلاين حقيقي =====
 const firebaseConfig = {
   apiKey: "AIzaSyDUMMY-REPLACE-WITH-YOUR-KEY",
   authDomain: "dodyy-app.firebaseapp.com",
@@ -167,11 +148,10 @@ const firebaseConfig = {
   appId: "1:0000000000:web:0000000000"
 };
 let db=null;
-try{ firebase.initializeApp(firebaseConfig); db=firebase.database(); }catch(e){ console.log("Firebase not configured, local mode"); }
+try{ firebase.initializeApp(firebaseConfig); db=firebase.database(); }catch(e){ console.log("local mode"); }
 
-// ===== USERS - مقفول عليكم بس =====
 const USERS = {
-  "hefzyy": {pass:"1322010", name:"Hefzyy", emoji:"🦁"},
+  "hamodyy": {pass:"1322010", name:"Hamodyy", emoji:"🦁"},
   "nodyy": {pass:"1992010", name:"Nodyy", emoji:"🌸"}
 };
 let me=null, partnerId=null, timerInterval=null, seconds=0, cycleSeconds=0, isRunning=false;
@@ -180,12 +160,11 @@ let mediaRecorder=null, audioChunks=[], recInterval=null, recSec=0, isRecording=
 
 function saveLocal(){ localStorage.setItem("dodyy_"+me, JSON.stringify(myData)); localStorage.setItem("dodyy_me", me); }
 function loadLocal(id){ try{ return JSON.parse(localStorage.getItem("dodyy_"+id))||null }catch(e){ return null } }
-
 function login(){
   const id=document.getElementById("loginId").value.trim().toLowerCase();
   const pass=document.getElementById("loginPass").value.trim();
   if(USERS[id] && USERS[id].pass===pass){
-    me=id; partnerId = id==="hefzyy" ? "nodyy" : "hefzyy";
+    me=id; partnerId = id==="hamodyy" ? "nodyy" : "hamodyy";
     const saved=loadLocal(id); if(saved) myData={...myData,...saved};
     checkStreak();
     document.getElementById("loginScreen").classList.add("hidden");
@@ -203,8 +182,7 @@ function checkStreak(){
   if(myData.lastDate!==today){
     const yesterday=new Date(Date.now()-86400000).toDateString();
     if(myData.lastDate===yesterday) myData.streak+=1;
-    else if(myData.lastDate) myData.streak=1;
-    else myData.streak=1;
+    else if(myData.lastDate) myData.streak=1; else myData.streak=1;
     myData.lastDate=today; myData.todayMin=0;
   }
 }
@@ -212,25 +190,18 @@ function fmt(s){ let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60; 
 function toggleTimer(){
   if(!isRunning){ isRunning=true; document.getElementById("startBtn").textContent="وقف ⏸️";
     timerInterval=setInterval(()=>{
-      seconds++; cycleSeconds++; myData.totalMin=Math.floor(seconds/60); // total session
+      seconds++; cycleSeconds++;
       if(seconds%60===0){ myData.points+=1; myData.todayMin+=1; }
-      if(cycleSeconds>=25*60){ // زرع شجرة
-        myData.trees+=1; cycleSeconds=0;
-        alert("🌳 عااااش! زرعت شجرة جديدة! كمل!");
-        if(db) db.ref("rooms/dodyy/trees").push({by:me, time:Date.now()});
-      }
+      if(cycleSeconds>=25*60){ myData.trees+=1; cycleSeconds=0; alert("🌳 عااااش! زرعت شجرة جديدة!"); if(db) db.ref("rooms/dodyy/trees").push({by:me, time:Date.now()}); }
       updateUI(); saveLocal(); syncToCloud();
     },1000);
   } else { isRunning=false; clearInterval(timerInterval); document.getElementById("startBtn").textContent="ابدأ ▶️"; saveLocal(); syncToCloud(); }
 }
 function resetTimer(){ seconds=0; cycleSeconds=0; document.getElementById("myTimer").textContent="00:00:00"; updateUI(); }
 function saveSubject(){ myData.subject=document.getElementById("subjectInput").value; myData.topic=document.getElementById("topicInput").value; saveLocal(); syncToCloud(); alert("اتحفظ ✅ صاحبك هيشوفها دلوقتي"); }
-function syncToCloud(){
-  if(!db) return;
-  db.ref("rooms/dodyy/users/"+me).set({...myData, name:USERS[me].name, timer:seconds, isRunning, updatedAt:Date.now()});
-}
+function syncToCloud(){ if(!db) return; db.ref("rooms/dodyy/users/"+me).set({...myData, name:USERS[me].name, timer:seconds, isRunning, updatedAt:Date.now()}); }
 function listenCloud(){
-  if(!db) { renderLocalPartner(); return; }
+  if(!db) return;
   db.ref("rooms/dodyy/users/"+partnerId).on("value", snap=>{
     const d=snap.val(); if(!d) return;
     document.getElementById("partnerTimer").textContent=fmt(d.timer||0);
@@ -256,7 +227,6 @@ function listenCloud(){
   db.ref("rooms/dodyy/schedule").on("value", snap=>{ renderSchedule(snap.val()||{}) });
   db.ref("rooms/dodyy/trees").on("value", snap=>{ let c=0; snap.forEach(()=>c++); document.getElementById("forestPreview").textContent="🌳 ".repeat(Math.min(c,20))||"🌱"; });
 }
-function renderLocalPartner(){ document.getElementById("partnerStatus").textContent="وضع أوفلاين - افتح Firebase عشان تشوف صاحبك لايف"; }
 function updateUI(){
   document.getElementById("myTimer").textContent=fmt(seconds);
   document.getElementById("cycleMin").textContent=Math.floor(cycleSeconds/60);
@@ -274,7 +244,7 @@ function updateUI(){
 function renderBoard(partnerData){
   const p = partnerData || {points:0,trees:0,todayMin:0,streak:0,name:USERS[partnerId].name};
   document.getElementById("boardCards").innerHTML=`
-    <div class="card p-5 text-center border-green-500"><div class="text-4xl">${USERS[me].emoji}</div><h3 class="font-black text-xl mt-1">${USERS[me].name} (انت)</h3><p class="mt-2">⭐ ${myData.points} نقطة</p><p>🌳 ${myData.trees} شجرة</p><p>⏱️ ${myData.todayMin} دقيقة النهاردة</p><p>🔥 ${myData.streak} يوم ستريك</p></div>
+    <div class="card p-5 text-center"><div class="text-4xl">${USERS[me].emoji}</div><h3 class="font-black text-xl mt-1">${USERS[me].name} (انت)</h3><p class="mt-2">⭐ ${myData.points} نقطة</p><p>🌳 ${myData.trees} شجرة</p><p>⏱️ ${myData.todayMin} دقيقة النهاردة</p><p>🔥 ${myData.streak} يوم ستريك</p></div>
     <div class="card p-5 text-center"><div class="text-4xl">${USERS[partnerId].emoji}</div><h3 class="font-black text-xl mt-1">${USERS[partnerId].name}</h3><p class="mt-2">⭐ ${p.points||0} نقطة</p><p>🌳 ${p.trees||0} شجرة</p><p>⏱️ ${p.todayMin||0} دقيقة النهاردة</p><p>🔥 ${p.streak||0} يوم ستريك</p></div>`;
   const max=Math.max(myData.points, p.points||0, 1);
   document.getElementById("compareBars").innerHTML=`
@@ -289,7 +259,6 @@ function showTab(t){
 function sendMsg(){
   const inp=document.getElementById("chatInput"); const txt=inp.value.trim(); if(!txt) return;
   if(db) db.ref("rooms/dodyy/chat").push({by:me, text:txt, type:"text", time:Date.now()});
-  else { const box=document.getElementById("chatBox"); box.innerHTML+=`<div class="flex justify-end"><div class="chat-me px-3 py-2">${txt}</div></div>`; }
   inp.value="";
 }
 async function toggleVoice(){
@@ -303,7 +272,7 @@ async function toggleVoice(){
       mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
       mediaRecorder.onstop=()=>{
         const blob=new Blob(audioChunks,{type:"audio/webm"});
-        const reader=new FileReader(); reader.onload=()=>{ if(db) db.ref("rooms/dodyy/chat").push({by:me, audio:reader.result, type:"voice", time:Date.now()}); else alert("الفويس اتسجل، بس لازم Firebase عشان يتبعت لصاحبك"); };
+        const reader=new FileReader(); reader.onload=()=>{ if(db) db.ref("rooms/dodyy/chat").push({by:me, audio:reader.result, type:"voice", time:Date.now()}); };
         reader.readAsDataURL(blob);
       };
       mediaRecorder.start();
@@ -335,10 +304,6 @@ function renderSchedule(obj){
   const list=document.getElementById("scheduleList"); list.innerHTML="";
   Object.entries(obj).forEach(([k,s])=>{ list.innerHTML+=`<div class="card p-3 flex justify-between"><span><b>${s.day}</b> - ${s.time} - ${s.text}</span><span class="text-xs text-gray-400">${s.by}</span></div>`; });
 }
-window.onload=()=>{
-  const savedMe=localStorage.getItem("dodyy_me");
-  if(savedMe && USERS[savedMe]){ document.getElementById("loginId").value=savedMe; }
-};
 </script>
 </body>
 </html>
