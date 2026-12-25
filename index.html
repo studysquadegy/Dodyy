@@ -3,241 +3,611 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Study With Me - V4</title>
+<title>dodyy - The Doctors</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;font-family:'Cairo',sans-serif}
-body{margin:0;background:linear-gradient(180deg,#0f172a,#020617);color:#fff;display:flex;min-height:100vh}
-.sidebar{width:260px;background:rgba(30,41,59,.95);min-height:100vh;padding:20px 16px;position:fixed;right:0;top:0;z-index:20;border-left:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column}
-.sidebar .logo{display:flex;align-items:center;gap:10px;padding:10px 8px 20px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
-.sidebar .logo .avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:22px}
-.sidebar button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin:4px 0;background:transparent;color:#cbd5e1;border:none;border-radius:14px;cursor:pointer;font-size:15px;font-weight:700;text-align:right}
-.sidebar button.active{background:linear-gradient(90deg,#22c55e,#16a34a);color:#000}
-.main{margin-right:260px;flex:1;padding:20px;width:100%;padding-top:78px}
-.topbar{position:fixed;top:0;right:260px;left:0;background:rgba(2,6,23,.9);padding:12px 16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;z-index:10}
-.topbar span{background:#1e293b;padding:7px 12px;border-radius:999px;font-size:13px}
-.topbar b{color:#facc15}
-.card{background:rgba(30,41,59,.85);border:1px solid rgba(255,255,255,.08);padding:18px;border-radius:20px;margin:12px 0;max-width:680px}
-input,select{padding:12px;margin:6px 0;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0f172a;color:#fff;width:100%;outline:none}
-button{cursor:pointer;background:linear-gradient(90deg,#22c55e,#16a34a);font-weight:800;color:#000;padding:12px;border-radius:12px;border:none}
-.stop{font-size:58px;text-align:center;font-weight:900;letter-spacing:2px}
-.page{display:none}.page.active{display:block}
-.timerBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.timerBtns button{min-width:100px}
-#chatBox{height:280px;overflow:auto;background:#0f172a;border-radius:12px;padding:10px;margin-bottom:10px}
-.msg{background:#1e293b;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px}
-.msg b{color:#22c55e}
-@media(max-width:750px){
-.sidebar{width:100%;min-height:auto;flex-direction:row;overflow-x:auto;position:fixed;bottom:0;top:auto;right:0;left:0;padding:8px}
-.sidebar .logo{display:none}
-.sidebar button{flex-direction:column;font-size:11px;min-width:70px;justify-content:center;text-align:center}
-.main{margin-right:0;padding-bottom:100px}
-.topbar{right:0}
-}
+*{font-family:'Cairo',sans-serif} body{background:#0B0F14;color:#fff}
+.card{background:#151B24;border:1px solid #222E3D;border-radius:20px}
+.btn-main{background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:14px}
+.tab-active{background:#22c55e!important;color:#000!important}
+.chat-me{background:#22c55e;color:#000;border-radius:16px 16px 4px 16px}
+.chat-other{background:#1F2937;border-radius:16px 16px 16px 4px}
+input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!important;color:#fff!important;border-radius:12px;padding:12px;width:100%;outline:none}
+.sub-tab-active{background:#22c55e!important;color:#000!important}
+#wheel{transition:transform 4s cubic-bezier(0.15,0.9,0.2,1)}
 </style>
 </head>
-<body>
+<body class="pb-28">
 
-<div class="sidebar">
-<div class="logo"><div class="avatar">📚</div><div><b>Study With Me</b><br><span style="font-size:12px;color:#94a3b8">V4 • Timer ثابت</span></div></div>
-<button onclick="show('timer')" class="active" id="btn-timer">⏱️ ستوب واتش</button>
-<button onclick="show('dash')" id="btn-dash">📊 داش بورد</button>
-<button onclick="show('board')" id="btn-board">🏆 ليدر بورد</button>
-<button onclick="show('chat')" id="btn-chat">💬 الشات</button>
-<button onclick="show('exam')" id="btn-exam">📅 عدّاد الامتحان</button>
-<button onclick="logout()" style="background:rgba(239,68,68,.15);color:#fca5a5">🚪 خروج</button>
-</div>
-
-<div class="main">
-<div class="topbar">
-<span>👤 <b id="topName">ضيف</b></span>
-<span>⭐ نقطي: <b id="topPoints">0</b></span>
-<span>🔥 ستريك: <b id="topStreak">0</b> يوم</span>
-<span>⏱️ النهاردة: <b id="topToday">0</b> دقيقة</span>
+<div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="card w-full max-w-md p-6 text-center">
+    <div class="text-6xl mb-2">🌳</div>
+    <h1 class="text-4xl font-black">dodyy</h1>
+    <p class="text-gray-400 text-sm mt-1">The Doctors 👨‍⚕️👩‍⚕️ | لـ hamodyy و nodyy بس 🔒</p>
+    <input id="loginId" placeholder="الـ ID - hamodyy / nodyy" class="mt-6">
+    <input id="loginPass" type="password" placeholder="الباسورد" class="mt-3">
+    <button onclick="login()" class="btn-main w-full py-3 font-bold mt-4">دخول الروم 🚀</button>
+    <p id="loginError" class="text-red-400 text-sm mt-3 hidden">ID أو باسورد غلط ❌</p>
+  </div>
 </div>
 
-<!-- TIMER -->
-<div class="page active" id="timer">
-<div class="card">
-<h2>⏱️ ستوب واتش</h2>
-<div class="stop" id="timerText">00:00:00</div>
-<p style="text-align:center;color:#94a3b8" id="timerStatus">واقف</p>
-<div class="timerBtns">
-<button onclick="startTimer()">▶️ ابدأ</button>
-<button onclick="pauseTimer()" style="background:#facc15">⏸️ وقف مؤقت</button>
-<button onclick="finishSession()" style="background:#0ea5e9;color:#fff">✅ إنهاء وحفظ</button>
-<button onclick="resetTimer()" style="background:#ef4444;color:#fff">🔄 تصفير</button>
-</div>
-<p style="font-size:13px;color:#94a3b8;text-align:center">الداتا محفوظة على موبايلك، لو قفلت الأبب ورجعت هتلاقي الوقت مكمل.</p>
-</div>
-<div class="card">
-<h3>📝 اسم الجلسة</h3>
-<input id="sessionName" placeholder="مثال: Math - Chapter 3" value="">
-<h3>📚 المادة</h3>
-<select id="sessionSubject">
-<option>Math</option><option>English</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>أخرى</option>
-</select>
-</div>
+<div id="appScreen" class="hidden max-w-5xl mx-auto p-3 md:p-5">
+  <div class="flex justify-between items-center">
+    <div class="flex gap-2 items-center">
+      <img id="headerAvatar" src="" class="w-11 h-11 rounded-full object-cover border-2 border-green-500 hidden">
+      <div><h1 class="text-2xl font-black">🌳 dodyy</h1><p id="helloUser" class="text-gray-400 text-sm"></p></div>
+    </div>
+    <div class="flex gap-2 items-center">
+      <button onclick="toggleLang()" id="langBtn" class="card px-3 py-2 font-black text-sm">EN 🇺🇸</button>
+      <button onclick="enableNotify()" class="card px-3 py-2 text-sm">🔔</button>
+      <div class="card px-3 py-2 text-center"><div class="text-xs text-gray-400">ستريك</div><div id="myStreak" class="font-black text-orange-400">🔥 0</div></div>
+      <div class="card px-3 py-2 text-center"><div class="text-xs text-gray-400">نقطي</div><div id="myPointsTop" class="font-black text-green-400">0</div></div>
+      <button onclick="logout()" class="card px-3 py-2 text-red-400 text-sm">خروج</button>
+    </div>
+  </div>
+
+  <div class="card p-4 mt-4 flex gap-3 items-center bg-gradient-to-l from-green-900/40 to-transparent">
+    <div class="text-3xl">💡</div>
+    <div><p class="font-black text-sm">نصيحة اليوم</p><p id="dailyTip" class="text-sm text-gray-300"></p></div>
+  </div>
+
+  <div class="flex gap-2 mt-4 overflow-x-auto pb-1">
+    <button onclick="showTab('focus')" id="tab-focus" class="tab-active bg-[#1F2937] px-4 py-2 rounded-full whitespace-nowrap font-bold">🎯 التركيز</button>
+    <button onclick="showTab('chat')" id="tab-chat" class="bg-[#1F2937] px-4 py-2 rounded-full whitespace-nowrap font-bold">💬 الشات</button>
+    <button onclick="showTab('board')" id="tab-board" class="bg-[#1F2937] px-4 py-2 rounded-full whitespace-nowrap font-bold">🏆 الليدر بورد</button>
+    <button onclick="showTab('challenges')" id="tab-challenges" class="bg-[#1F2937] px-4 py-2 rounded-full whitespace-nowrap font-bold">⚡ التحديات</button>
+    <button onclick="showTab('schedule')" id="tab-schedule" class="bg-[#1F2937] px-4 py-2 rounded-full whitespace-nowrap font-bold">📅 الجدول</button>
+    <button onclick="showTab('forest')" id="tab-forest" class="bg-[#1F2937] px-4 py-2 rounded-full whitespace-nowrap font-bold">🌳 غابتي</button>
+    <button onclick="showTab('profile')" id="tab-profile" class="bg-[#1F2937] px-4 py-2 rounded-full whitespace-nowrap font-bold">👤 بروفايلي</button>
+  </div>
+
+  <div id="page-focus">
+    <div class="grid md:grid-cols-2 gap-4 mt-4">
+      <div class="card p-5 text-center">
+        <p class="text-gray-400 text-sm">انت - <span id="myNameLabel"></span></p>
+        <div id="myTimer" class="text-6xl font-black my-3 tracking-widest">00:00:00</div>
+        <p class="text-sm">الدورة دي: <span id="cycleMin" class="text-green-400 font-bold">0</span> / <span id="goalLabel">25</span> دقيقة</p>
+        <div class="w-full bg-[#0B0F14] h-3 rounded-full overflow-hidden mt-2"><div id="cycleBar" class="bg-green-500 h-full" style="width:0%"></div></div>
+        <p id="timerStatus" class="text-xs text-gray-400 mt-2">واقف ⏸️ - الداتا محفوظة، لو قفلت الأبب هتكمل</p>
+        <p id="breakInfo" class="text-xs text-yellow-400 mt-2 hidden">🎁 عندك بريك زيادة: <span id="breakMins">0</span> دقيقة</p>
+
+        <!-- ظبط التايمر الجديد -->
+        <div class="bg-[#0B0F14] rounded-xl p-3 mt-4 text-right">
+          <p class="font-black text-sm mb-2">⚙️ ظبط التايمر</p>
+          <label class="text-xs text-gray-400">مدة الدورة = شجرة كل كام دقيقة؟</label>
+          <div class="flex gap-2 mt-1">
+            <select id="focusGoalSelect" onchange="changeFocusGoal()">
+              <option value="15">15 دقيقة</option>
+              <option value="25" selected>25 دقيقة</option>
+              <option value="50">50 دقيقة</option>
+              <option value="90">90 دقيقة</option>
+              <option value="custom">رقم تاني...</option>
+            </select>
+            <input id="customGoalInput" type="number" placeholder="دقيقة" class="hidden" style="max-width:100px">
+          </div>
+          <label class="text-xs text-gray-400 block mt-3">عدّل الوقت يدوي (بالدقايق)</label>
+          <div class="flex gap-2 mt-1">
+            <input id="setTimerInput" type="number" placeholder="مثال: 60 = ساعة">
+            <button onclick="setTimerManual()" class="btn-main px-4 font-bold whitespace-nowrap">ظبط الوقت</button>
+          </div>
+          <div class="flex gap-2 mt-2">
+            <button onclick="addMinutes(5)" class="flex-1 bg-[#222E3D] py-2 rounded-lg text-sm font-bold">+5 د</button>
+            <button onclick="addMinutes(15)" class="flex-1 bg-[#222E3D] py-2 rounded-lg text-sm font-bold">+15 د</button>
+            <button onclick="addMinutes(-5)" class="flex-1 bg-[#222E3D] py-2 rounded-lg text-sm font-bold">-5 د</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-4">
+          <input id="subjectInput" placeholder="المادة - مثال: أحياء">
+          <input id="topicInput" placeholder="الموضوع - مثال: DNA">
+        </div>
+        <button onclick="saveSubject()" class="w-full bg-[#222E3D] py-2 rounded-xl mt-2 text-sm">حفظ المادة والموضوع ✅</button>
+        <div class="flex gap-2 mt-4">
+          <button id="startBtn" onclick="toggleTimer()" class="btn-main flex-1 py-3 font-black">ابدأ ▶️</button>
+          <button onclick="resetTimer()" class="bg-red-500/20 text-red-400 px-5 rounded-xl font-bold">تصفير</button>
+        </div>
+        <div class="flex justify-center gap-4 mt-4 text-sm">
+          <span>🌳 <b id="myTrees">0</b></span><span>⭐ <b id="myPoints">0</b></span><span>⏱️ <b id="myTodayMin">0</b> د</span>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">كل دورة = شجرة 🌳 | كل 10 شجرات = لفة عجلة حظ 🎡</p>
+        <button onclick="openWheel(true)" class="w-full bg-yellow-500 text-black py-2 rounded-xl font-black mt-2">🎡 افتح عجلة الحظ</button>
+      </div>
+      <div class="card p-5">
+        <div class="flex justify-between"><h3 class="font-black">صاحبك لايف 🟢</h3><span id="partnerStatus" class="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">...</span></div>
+        <div class="text-center mt-4">
+          <img id="partnerAvatar" src="" class="w-16 h-16 rounded-full object-cover mx-auto hidden border-2 border-blue-500">
+          <div id="partnerEmoji" class="text-5xl">👤</div><p id="partnerName" class="font-black mt-1">...</p>
+          <div id="partnerTimer" class="text-4xl font-black mt-2">00:00:00</div>
+          <p class="text-sm mt-2">بيذاكر: <b id="partnerSubject" class="text-green-400">-</b> - <span id="partnerTopic">-</span></p>
+          <p class="text-sm mt-1">🌳 <b id="partnerTrees">0</b> | ⭐ <b id="partnerPoints">0</b> | 🔥 <b id="partnerStreak">0</b></p>
+        </div>
+        <div class="bg-[#0B0F14] rounded-xl p-3 mt-4 text-sm"><p class="text-gray-400">آخر نشاط:</p><p id="partnerLast" class="font-bold">-</p></div>
+        <button onclick="showTab('chat')" class="w-full bg-[#222E3D] py-2.5 rounded-xl mt-3 font-bold">ابعتله رسالة 💬</button>
+      </div>
+    </div>
+    <div class="card p-4 mt-4"><h3 class="font-black mb-2">🌳 غابتنا احنا الاتنين</h3><div id="forestPreview" class="text-3xl leading-relaxed">🌱</div></div>
+  </div>
+
+  <div id="page-chat" class="hidden"><div class="card p-4 mt-4"><h3 class="font-black">💬 شات dodyy</h3><div id="chatBox" class="h-[380px] overflow-y-auto mt-3 space-y-2 p-1"></div><div class="flex gap-2 mt-3"><input id="chatInput" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()" class="btn-main px-5 font-black">ابعت</button></div><div class="flex gap-2 mt-2"><button id="recBtn" onclick="toggleVoice()" class="flex-1 bg-red-500/20 text-red-400 py-2.5 rounded-xl font-bold">🎤 فويس نوت</button><span id="recTime" class="hidden text-red-400 font-bold py-2">● 00:00</span></div></div></div>
+
+  <div id="page-board" class="hidden">
+    <div class="flex gap-2 mt-4">
+      <button onclick="setBoardPeriod('day')" id="board-day" class="sub-tab-active bg-[#1F2937] px-4 py-2 rounded-full font-bold">📅 اليوم</button>
+      <button onclick="setBoardPeriod('month')" id="board-month" class="bg-[#1F2937] px-4 py-2 rounded-full font-bold">📆 الشهر</button>
+      <button onclick="setBoardPeriod('year')" id="board-year" class="bg-[#1F2937] px-4 py-2 rounded-full font-bold">📅 السنة</button>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4 mt-4" id="boardCards"></div>
+    <div class="card p-4 mt-4"><h3 class="font-black" id="compareTitle">📊 مقارنة اليوم</h3><div id="compareBars" class="mt-3 space-y-3"></div></div>
+    <div class="card p-4 mt-4"><h3 class="font-black">📈 سجل الأيام - آخر 30 يوم</h3><div id="historyList" class="mt-3 space-y-1 text-sm max-h-[300px] overflow-y-auto"></div></div>
+  </div>
+
+  <div id="page-challenges" class="hidden"><div class="card p-4 mt-4"><h3 class="font-black">⚡ حط تحدي جديد</h3><div class="flex gap-2 mt-3"><input id="chalInput" placeholder="مثال: نخلص 3 دروس أحياء"><button onclick="addChallenge()" class="btn-main px-5 font-black">+ حط</button></div></div><div id="challengesList" class="space-y-3 mt-4"></div></div>
+
+  <div id="page-schedule" class="hidden">
+    <div class="card p-4 mt-4">
+      <h3 class="font-black" id="scheduleTitle">📅 اعمل جدول</h3>
+      <p id="editingLabel" class="text-xs text-yellow-400 hidden mt-1">✏️ انت بتعدل حصة دلوقتي، عدّل ودوس حفظ التعديل</p>
+      <div class="grid md:grid-cols-3 gap-2 mt-3">
+        <select id="schDay"><option>السبت</option><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option><option>الجمعة</option></select>
+        <input id="schTime" type="time" value="16:00">
+        <input id="schText" placeholder="هتذاكر إيه؟">
+      </div>
+      <div class="flex gap-2 mt-3">
+        <button id="scheduleSaveBtn" onclick="saveSchedule()" class="btn-main flex-1 py-2.5 font-bold">+ اضافة</button>
+        <button id="scheduleCancelBtn" onclick="cancelEditSchedule()" class="bg-[#222E3D] px-5 py-2.5 rounded-xl font-bold hidden">إلغاء</button>
+      </div>
+    </div>
+    <div id="scheduleList" class="space-y-2 mt-4"></div>
+  </div>
+
+  <div id="page-forest" class="hidden"><div class="card p-5 mt-4 text-center"><h3 class="font-black text-xl">🌳 غابتك يا <span id="forestName"></span></h3><p class="text-gray-400 text-sm mt-1">كل دورة = شجرة</p><div id="myForest" class="text-4xl leading-relaxed mt-4 min-h-[120px]"></div><p class="mt-3">إجمالي الشجر: <b id="forestTotal" class="text-green-400">0</b> | النقاط: <b id="forestPoints">0</b></p><button onclick="shareForest()" class="btn-main px-6 py-3 font-black mt-4">📸 شير صورة غابتي</button></div></div>
+
+  <div id="page-profile" class="hidden">
+    <div class="card p-5 mt-4 text-center">
+      <h3 class="font-black text-xl">👤 بروفايلي</h3>
+      <img id="profilePreview" src="" class="w-28 h-28 rounded-full object-cover mx-auto mt-4 border-4 border-green-500 bg-[#0B0F14]">
+      <div class="text-5xl mt-2" id="profileEmoji">🦁</div>
+      <label class="block bg-[#222E3D] py-2.5 rounded-xl mt-4 cursor-pointer font-bold text-sm">📸 غير صورة البروفايل<input type="file" accept="image/*" onchange="changeAvatar(event)" class="hidden"></label>
+      <p class="text-xs text-gray-400 mt-1">الصورة بتظهر عند صاحبك كمان</p>
+      <div class="text-right mt-5 space-y-3">
+        <div><label class="text-sm text-gray-400">الاسم اللي بيظهر</label><input id="profileName" placeholder="اسمك"></div>
+        <div><label class="text-sm text-gray-400">الـ ID</label><input id="profileId" disabled class="opacity-60"></div>
+        <div><label class="text-sm text-gray-400">الباسورد الجديد</label><input id="profilePass" type="password" placeholder="سيبه فاضي لو مش عايز تغيره"></div>
+        <button onclick="saveProfile()" class="btn-main w-full py-3 font-black">حفظ التعديلات ✅</button>
+        <p class="text-xs text-gray-500 text-center">لو غيرت الباسورد، هتدخل بيه المرة الجاية</p>
+      </div>
+    </div>
+  </div>
 </div>
 
-<!-- DASH -->
-<div class="page" id="dash">
-<div class="card"><h2>📊 داش بورد</h2><p>إجمالي المذاكرة: <b id="dashTotal">0</b> دقيقة</p><p>عدد الجلسات: <b id="dashSessions">0</b></p><p>آخر جلسة: <b id="dashLast">لا يوجد</b></p><button onclick="clearAllData()" style="background:#ef4444;color:#fff">مسح كل الداتا</button></div>
-<div class="card"><h3>📜 آخر الجلسات</h3><div id="historyList">لا يوجد</div></div>
-</div>
-
-<!-- BOARD -->
-<div class="page" id="board">
-<div class="card"><h2>🏆 ليدر بورد</h2><p style="color:#94a3b8;font-size:13px">ده ليدر بورد جهازك (أوفلاين). عشان الكل يشوف بعض لازم Firebase.</p><div id="boardList"></div></div>
-</div>
-
-<!-- CHAT -->
-<div class="page" id="chat">
-<div class="card"><h2>💬 الشات</h2><div id="chatBox"></div><input id="chatInput" placeholder="اكتب رسالة..."><button onclick="sendMsg()">إرسال</button></div>
-</div>
-
-<!-- EXAM -->
-<div class="page" id="exam">
-<div class="card"><h2>📅 عدّاد الامتحان</h2><input type="date" id="examDate"><button onclick="saveExam()">حفظ</button><h2 id="examCount" style="text-align:center">اختر معاد الامتحان</h2></div>
-</div>
+<div id="wheelModal" class="hidden fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4">
+  <div class="card w-full max-w-md p-5 text-center relative">
+    <button onclick="closeWheel()" class="absolute top-3 left-3 text-gray-400 text-xl">✕</button>
+    <h3 class="font-black text-2xl">🎡 عجلة الحظ</h3>
+    <p class="text-sm text-gray-400">كل 10 شجرات ليك لفة!</p>
+    <p class="text-sm mt-1">لفاتك المتاحة: <b id="wheelSpins" class="text-yellow-400">0</b></p>
+    <div class="relative w-[280px] h-[280px] mx-auto mt-4">
+      <div class="absolute -top-1 left-1/2 -translate-x-1/2 text-3xl z-10">👇</div>
+      <div id="wheel" class="w-full h-full rounded-full border-4 border-yellow-400 overflow-hidden relative" style="background:conic-gradient(#ef4444 0 60deg, #f59e0b 60deg 120deg, #22c55e 120deg 180deg, #3b82f6 180deg 240deg, #a855f7 240deg 300deg, #ec4899 300deg 360deg)">
+        <div class="absolute inset-0 flex items-center justify-center"><div class="bg-black/70 rounded-full w-24 h-24 flex items-center justify-center text-3xl">🎡</div></div>
+        <span class="absolute top-2 left-1/2 -translate-x-1/2 text-[11px] font-black rotate-0">حظ أوفر</span>
+        <span class="absolute top-1/2 right-1 text-[11px] font-black -rotate-90">100 نقطة</span>
+        <span class="absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] font-black">200 نقطة</span>
+        <span class="absolute top-1/2 left-1 text-[11px] font-black rotate-90">10د بريك</span>
+      </div>
+    </div>
+    <p class="text-xs text-gray-400 mt-3">الجوايز: حظ أوفر | 10د بريك | 15د بريك | 20د بريك | 100 نقطة | 200 نقطة</p>
+    <button id="spinBtn" onclick="spinWheel()" class="btn-main w-full py-3 font-black mt-4">لف العجلة 🎡</button>
+    <p id="wheelResult" class="font-black mt-3 text-yellow-400 min-h-[24px]"></p>
+  </div>
 </div>
 
 <script>
-// ============ حفظ الداتا ============
-let user = JSON.parse(localStorage.getItem('swm_user') || 'null');
-if(!user){
-  let n = prompt('اكتب اسمك:') || 'ضيف';
-  user = {name:n, id:'U'+Date.now()};
-  localStorage.setItem('swm_user', JSON.stringify(user));
-}
-document.getElementById('topName').textContent = user.name;
+const firebaseConfig = {
+  apiKey: "AIzaSyBk6MDSUo4Ljfp5mIJGTZX7hcn8taIgz8I",
+  authDomain: "dodyy-c6d88.firebaseapp.com",
+  databaseURL: "https://dodyy-c6d88-default-rtdb.firebaseio.com",
+  projectId: "dodyy-c6d88",
+  storageBucket: "dodyy-c6d88.firebasestorage.app",
+  messagingSenderId: "42452078986",
+  appId: "1:42452078986:web:a46db57beedb520da1f873"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
 
-let points = +localStorage.getItem('swm_points') || 0;
-let sessions = JSON.parse(localStorage.getItem('swm_sessions') || '[]');
-let chat = JSON.parse(localStorage.getItem('swm_chat') || '[]');
-let streak = +localStorage.getItem('swm_streak') || 0;
+const DEFAULT_USERS = {
+  "hamodyy": {pass:"1322010", name:"Hamodyy", emoji:"🦁"},
+  "nodyy": {pass:"1992010", name:"Nodyy", emoji:"🌸"}
+};
+function getUsers(){
+  let u = JSON.parse(JSON.stringify(DEFAULT_USERS));
+  ["hamodyy","nodyy"].forEach(id=>{
+    try{ const c=JSON.parse(localStorage.getItem("dodyy_custom_"+id)||"null"); if(c){ u[id]={...u[id],...c}; } }catch(e){}
+  });
+  return u;
+}
+let USERS = getUsers();
+let me=null, partnerId=null, timerInterval=null, seconds=0, cycleSeconds=0, isRunning=false, boardPeriod='day', currentLang='ar', lastPartnerRunning=false, partnerHistory={}, wheelSpinning=false;
+let myData={points:0,trees:0,totalMin:0,todayMin:0,streak:0,subject:"",topic:"",lastDate:"",history:{},bonusBreak:0,wheelSpins:0,wheelUsed:0,avatar:""};
+let mediaRecorder=null, audioChunks=[], recInterval=null, recSec=0, isRecording=false;
+let editingScheduleKey=null;
+let scheduleCache={};
+// ===== التايمر - إعدادات جديدة =====
+let focusGoalMin = +(localStorage.getItem("dodyy_focusGoal")||25);
+let timerStartAt = 0, timerBaseSeconds = 0, timerBaseCycle = 0;
 
-function saveAll(){
-  localStorage.setItem('swm_points', points);
-  localStorage.setItem('swm_sessions', JSON.stringify(sessions));
-  localStorage.setItem('swm_chat', JSON.stringify(chat));
-  localStorage.setItem('swm_streak', streak);
-  updateTop();
+const TIPS_AR=["ذاكر 25 دقيقة وركز، وبعدها خد بريك 5 دقايق.","اشرح الدرس لصاحبك، لو عرفت تشرحه يبقى فهمته.","اكتب اللي ذاكرته من دماغك من غير ما تبص.","ابدأ بأصعب مادة وانت فايق.","حط الموبايل في أوضة تانية وانت بتذاكر.","راجع قبل ما تنام، مخك بيحفظ وانت نايم.","حل أسئلة كتير، الامتحان بييجي من الأسئلة."];
+const TIPS_EN=["Study 25 mins focused, then 5 mins break.","Teach the lesson to your partner.","Write from memory without looking.","Start with hardest subject while fresh.","Put phone in another room.","Review before sleeping.","Solve many questions."];
+
+function getTodayKey(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0'); }
+function getMonthKey(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0'); }
+function getYearKey(){ return ""+new Date().getFullYear(); }
+function saveLocal(){ localStorage.setItem("dodyy_"+me, JSON.stringify(myData)); localStorage.setItem("dodyy_me", me); localStorage.setItem("dodyy_saved_id", me); localStorage.setItem("dodyy_saved_pass", USERS[me].pass); localStorage.setItem("dodyy_lang", currentLang); localStorage.setItem("dodyy_focusGoal", focusGoalMin); }
+function loadLocal(id){ try{ return JSON.parse(localStorage.getItem("dodyy_"+id))||null }catch(e){ return null } }
+function login(){
+  USERS=getUsers();
+  const id=document.getElementById("loginId").value.trim().toLowerCase();
+  const pass=document.getElementById("loginPass").value.trim();
+  if(USERS[id] && USERS[id].pass===pass){
+    me=id; partnerId = id==="hamodyy" ? "nodyy" : "hamodyy";
+    const saved=loadLocal(id); if(saved) myData={...myData,...saved, history: saved.history||{}};
+    if(!myData.history) myData.history={};
+    checkStreak(); showDailyTip(); checkWheelSpins();
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    document.getElementById("helloUser").textContent="أهلاً "+USERS[me].name+" "+USERS[me].emoji+" | صاحبك: "+USERS[partnerId].name;
+    document.getElementById("myNameLabel").textContent=USERS[me].name;
+    document.getElementById("partnerName").textContent=USERS[partnerId].name+" "+USERS[partnerId].emoji;
+    document.getElementById("forestName").textContent=USERS[me].name;
+    document.getElementById("profileId").value=me;
+    document.getElementById("profileName").value=USERS[me].name;
+    document.getElementById("profileEmoji").textContent=USERS[me].emoji;
+    if(myData.avatar){ document.getElementById("profilePreview").src=myData.avatar; document.getElementById("headerAvatar").src=myData.avatar; document.getElementById("headerAvatar").classList.remove("hidden"); }
+    // إعداد التايمر من الحفظ
+    let fg = document.getElementById("focusGoalSelect");
+    if([15,25,50,90].includes(focusGoalMin)) fg.value = String(focusGoalMin); else { fg.value="custom"; document.getElementById("customGoalInput").classList.remove("hidden"); document.getElementById("customGoalInput").value=focusGoalMin; }
+    document.getElementById("goalLabel").textContent = focusGoalMin;
+    // رجّع التايمر لو كان شغال قبل القفل
+    try{
+      let t = JSON.parse(localStorage.getItem("dodyy_timer_"+me) || "null");
+      if(t && t.running){
+        timerBaseSeconds = t.baseSeconds||0;
+        timerBaseCycle = t.baseCycle||0;
+        timerStartAt = t.startAt||Date.now();
+        let newSec = timerBaseSeconds + Math.floor((Date.now()-timerStartAt)/1000);
+        let oldMin = Math.floor(timerBaseSeconds/60);
+        let newMin = Math.floor(newSec/60);
+        let addMin = newMin - oldMin;
+        if(addMin>0){
+          myData.points+=addMin; myData.todayMin+=addMin;
+          const tk=getTodayKey(); if(!myData.history[tk]) myData.history[tk]={points:0,minutes:0,trees:0};
+          myData.history[tk].points+=addMin; myData.history[tk].minutes+=addMin;
+        }
+        let totalCycle = timerBaseCycle + (newSec - timerBaseSeconds);
+        let treesAdd = Math.floor(totalCycle/(focusGoalMin*60)) - Math.floor(timerBaseCycle/(focusGoalMin*60));
+        if(treesAdd>0){
+          myData.trees+=treesAdd;
+          const tk=getTodayKey(); if(!myData.history[tk]) myData.history[tk]={points:0,minutes:0,trees:0};
+          myData.history[tk].trees+=treesAdd;
+          cycleSeconds = totalCycle % (focusGoalMin*60);
+          setTimeout(()=>alert("🌳 وانت قافل زرعت "+treesAdd+" شجرة!"),800);
+        } else cycleSeconds = totalCycle % (focusGoalMin*60);
+        seconds = newSec; isRunning=true;
+        document.getElementById("startBtn").textContent="وقف ⏸️";
+        startIntervalLoop();
+      } else if(t){
+        seconds = t.baseSeconds||0; cycleSeconds = t.baseCycle||0;
+      }
+    }catch(e){}
+    saveLocal(); syncToCloud(); listenCloud(); updateUI();
+  } else { document.getElementById("loginError").classList.remove("hidden"); }
 }
-function todayKey(){ return 'swm_today_' + new Date().toDateString(); }
-function getTodayMins(){
-  let s = JSON.parse(localStorage.getItem('swm_sessions') || '[]');
-  let today = new Date().toDateString();
-  return s.filter(x=>x.date===today).reduce((a,b)=>a+b.mins,0);
+function logout(){ localStorage.removeItem("dodyy_me"); localStorage.removeItem("dodyy_saved_id"); localStorage.removeItem("dodyy_saved_pass"); location.reload(); }
+function checkStreak(){
+  const today=new Date().toDateString();
+  if(myData.lastDate!==today){
+    const yesterday=new Date(Date.now()-86400000).toDateString();
+    if(myData.lastDate===yesterday) myData.streak+=1;
+    else if(myData.lastDate) myData.streak=1; else myData.streak=1;
+    myData.lastDate=today; myData.todayMin=0;
+  }
+  const oneYearAgo = Date.now() - 365*24*60*60*1000;
+  for(let k in myData.history){ if(new Date(k).getTime() < oneYearAgo) delete myData.history[k]; }
 }
-function updateTop(){
-  document.getElementById('topPoints').textContent = points;
-  document.getElementById('topStreak').textContent = streak;
-  document.getElementById('topToday').textContent = getTodayMins();
-  document.getElementById('dashTotal').textContent = sessions.reduce((a,b)=>a+b.mins,0);
-  document.getElementById('dashSessions').textContent = sessions.length;
-  document.getElementById('dashLast').textContent = sessions.length ? sessions[sessions.length-1].name + ' - ' + sessions[sessions.length-1].mins + ' د' : 'لا يوجد';
-  document.getElementById('historyList').innerHTML = sessions.slice().reverse().slice(0,10).map(s=>`<div class="msg">${s.name} • ${s.subject} • ${s.mins} د • ${s.date}</div>`).join('') || 'لا يوجد';
-  document.getElementById('boardList').innerHTML = `<div class="msg"><b>${user.name}</b> - ${points} نقطة - ${sessions.reduce((a,b)=>a+b.mins,0)} دقيقة</div>`;
-  document.getElementById('chatBox').innerHTML = chat.map(c=>`<div class="msg"><b>${c.name}:</b> ${c.text}</div>`).join('');
+function showDailyTip(){ const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(),0,0).getTime())/86400000); const idx = dayOfYear % TIPS_AR.length; document.getElementById("dailyTip").textContent = currentLang==='ar' ? TIPS_AR[idx] : TIPS_EN[idx]; }
+function toggleLang(){ currentLang = currentLang==='ar' ? 'en' : 'ar'; document.getElementById("langBtn").textContent = currentLang==='ar' ? 'EN 🇺🇸' : 'عربي 🇪🇬'; document.documentElement.dir = currentLang==='ar' ? 'rtl' : 'ltr'; showDailyTip(); saveLocal(); }
+function enableNotify(){ if("Notification" in window){ Notification.requestPermission().then(p=>{ if(p==="granted") alert("تمام، التنبيهات اشتغلت ✅"); }); } }
+function notifyPartnerStarted(){ if(!isRunning){ const msg = USERS[partnerId].name+" بدأ يذاكر دلوقتي! قوم ذاكر! 🔥"; if("Notification" in window && Notification.permission==="granted"){ new Notification("dodyy 🌳", {body: msg}); } if(!document.getElementById("partnerAlert")){ const div=document.createElement("div"); div.id="partnerAlert"; div.className="fixed top-3 left-1/2 -translate-x-1/2 bg-green-500 text-black px-5 py-3 rounded-full font-black z-50 shadow-xl"; div.textContent=msg; div.onclick=()=>div.remove(); document.body.appendChild(div); setTimeout(()=>div.remove(),6000); } } }
+function fmt(s){ let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60; return String(h).padStart(2,'0')+":"+String(m).padStart(2,'0')+":"+String(sec).padStart(2,'0'); }
+
+function checkWheelSpins(){
+  const earned = Math.floor((myData.trees||0)/10);
+  const available = earned - (myData.wheelUsed||0);
+  if(available>0){ myData.wheelSpins=available; }
+  document.getElementById("wheelSpins").textContent = myData.wheelSpins||0;
+  if(available>0 && myData.trees>0 && myData.trees%10===0){ setTimeout(()=>{ openWheel(false); }, 800); }
+}
+function openWheel(manual){
+  if(manual && (myData.wheelSpins||0)<=0){ alert("لسه معندكش لفات! كل 10 شجرات ليك لفة 🎡"); return; }
+  document.getElementById("wheelModal").classList.remove("hidden");
+  document.getElementById("wheelSpins").textContent = myData.wheelSpins||0;
+  document.getElementById("wheelResult").textContent="";
+}
+function closeWheel(){ document.getElementById("wheelModal").classList.add("hidden"); }
+function spinWheel(){
+  if(wheelSpinning) return;
+  if((myData.wheelSpins||0)<=0){ alert("معندكش لفات دلوقتي، ازرع 10 شجرات الأول 🌳"); return; }
+  wheelSpinning=true;
+  const prizes=[
+    {label:"حظ أوفر المرة القادمة 😢", points:0, break:0},
+    {label:"10 د بريك زيادة 🎁", points:0, break:10},
+    {label:"15 د بريك زيادة 🎁", points:0, break:15},
+    {label:"20 د بريك زيادة 🎁", points:0, break:20},
+    {label:"100 نقطة ⭐", points:100, break:0},
+    {label:"200 نقطة ⭐⭐", points:200, break:0},
+  ];
+  const idx = Math.floor(Math.random()*prizes.length);
+  const deg = 360*5 + (idx*60) + 30;
+  document.getElementById("wheel").style.transform = "rotate("+deg+"deg)";
+  document.getElementById("wheelResult").textContent = "بتلف... 🎡";
+  setTimeout(()=>{
+    const p = prizes[idx];
+    myData.wheelSpins-=1; myData.wheelUsed=(myData.wheelUsed||0)+1;
+    if(p.points>0) myData.points+=p.points;
+    if(p.break>0) myData.bonusBreak=(myData.bonusBreak||0)+p.break;
+    document.getElementById("wheelResult").textContent = "كسبت: "+p.label;
+    updateUI(); saveLocal(); syncToCloud();
+    wheelSpinning=false;
+    setTimeout(()=>{ document.getElementById("wheel").style.transform="rotate(0deg)"; }, 1000);
+  }, 4100);
+}
+function changeAvatar(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ myData.avatar=r.result; document.getElementById("profilePreview").src=r.result; document.getElementById("headerAvatar").src=r.result; document.getElementById("headerAvatar").classList.remove("hidden"); saveLocal(); syncToCloud(); alert("الصورة اتغيرت ✅"); }; r.readAsDataURL(f);
+}
+function saveProfile(){
+  const newName=document.getElementById("profileName").value.trim();
+  const newPass=document.getElementById("profilePass").value.trim();
+  let custom={}; try{ custom=JSON.parse(localStorage.getItem("dodyy_custom_"+me)||"{}"); }catch(e){}
+  if(newName) custom.name=newName;
+  if(newPass) custom.pass=newPass;
+  localStorage.setItem("dodyy_custom_"+me, JSON.stringify(custom));
+  USERS=getUsers();
+  document.getElementById("helloUser").textContent="أهلاً "+USERS[me].name+" "+USERS[me].emoji+" | صاحبك: "+USERS[partnerId].name;
+  document.getElementById("myNameLabel").textContent=USERS[me].name;
+  document.getElementById("forestName").textContent=USERS[me].name;
+  saveLocal(); syncToCloud();
+  alert("اتحفظ ✅ "+(newPass?"الباسورد الجديد هيشتغل المرة الجاية":""));
+  document.getElementById("profilePass").value="";
 }
 
-// ============ التايمر الثابت - أهم حتة ============
-let timerInt = null;
-let startAt = +localStorage.getItem('swm_startAt') || 0;
-let savedElapsed = +localStorage.getItem('swm_elapsed') || 0;
-let timerRunning = localStorage.getItem('swm_running') === '1';
+// ===== ظبط التايمر =====
+function saveTimerState(){
+  if(!me) return;
+  localStorage.setItem("dodyy_timer_"+me, JSON.stringify({running:isRunning, startAt: isRunning?timerStartAt:0, baseSeconds:timerBaseSeconds, baseCycle:timerBaseCycle, savedAt:Date.now(), goal:focusGoalMin}));
+}
+function getElapsedSeconds(){
+  if(isRunning && timerStartAt>0) return timerBaseSeconds + Math.floor((Date.now()-timerStartAt)/1000);
+  return seconds;
+}
+function changeFocusGoal(){
+  let sel = document.getElementById("focusGoalSelect");
+  let customBox = document.getElementById("customGoalInput");
+  if(sel.value==="custom"){ customBox.classList.remove("hidden"); customBox.focus(); return; }
+  customBox.classList.add("hidden");
+  focusGoalMin = +sel.value;
+  document.getElementById("goalLabel").textContent = focusGoalMin;
+  saveLocal(); saveTimerState(); updateUI();
+  alert("تمام ✅ بقت كل "+focusGoalMin+" دقيقة = شجرة");
+}
+document.addEventListener('change', (e)=>{
+  if(e.target && e.target.id==="customGoalInput"){
+    let v = +e.target.value;
+    if(v>=5 && v<=180){ focusGoalMin=v; document.getElementById("goalLabel").textContent=v; saveLocal(); updateUI(); alert("تمام ✅ بقت كل "+v+" دقيقة = شجرة"); }
+  }
+});
+function setTimerManual(){
+  let v = +document.getElementById("setTimerInput").value;
+  if(!v || v<0){ alert("اكتب رقم بالدقايق"); return; }
+  if(isRunning){ alert("وقف التايمر الأول عشان تظبط الوقت"); return; }
+  seconds = v*60; cycleSeconds = (v*60) % (focusGoalMin*60);
+  timerBaseSeconds = seconds; timerBaseCycle = cycleSeconds;
+  saveTimerState(); updateUI(); alert("اتظبط ✅ بقى "+fmt(seconds));
+  document.getElementById("setTimerInput").value="";
+}
+function addMinutes(n){
+  if(isRunning){ alert("وقف التايمر الأول"); return; }
+  seconds = Math.max(0, seconds + n*60);
+  cycleSeconds = Math.max(0, cycleSeconds + n*60);
+  if(cycleSeconds >= focusGoalMin*60) cycleSeconds = cycleSeconds % (focusGoalMin*60);
+  timerBaseSeconds = seconds; timerBaseCycle = cycleSeconds;
+  saveTimerState(); updateUI();
+}
+function startIntervalLoop(){
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    let old = seconds;
+    seconds = getElapsedSeconds();
+    let totalCycle = timerBaseCycle + (seconds - timerBaseSeconds);
+    cycleSeconds = totalCycle % (focusGoalMin*60);
+    if(Math.floor(seconds/60) > Math.floor(old/60)){
+      let add = Math.floor(seconds/60)-Math.floor(old/60);
+      myData.points+=add; myData.todayMin+=add;
+      const tk=getTodayKey(); if(!myData.history[tk]) myData.history[tk]={points:0,minutes:0,trees:0};
+      myData.history[tk].points+=add; myData.history[tk].minutes+=add;
+    }
+    if(Math.floor(totalCycle/(focusGoalMin*60)) > Math.floor(timerBaseCycle/(focusGoalMin*60))){
+      let addTrees = Math.floor(totalCycle/(focusGoalMin*60)) - Math.floor(timerBaseCycle/(focusGoalMin*60));
+      myData.trees+=addTrees;
+      const tk=getTodayKey(); if(!myData.history[tk]) myData.history[tk]={points:0,minutes:0,trees:0};
+      myData.history[tk].trees+=addTrees;
+      timerBaseCycle=0; timerBaseSeconds=seconds; timerStartAt=Date.now(); cycleSeconds=0;
+      checkWheelSpins(); alert("🌳 عااااش! زرعت شجرة جديدة!");
+      db.ref("rooms/dodyy/trees").push({by:me, time:Date.now()});
+    }
+    updateUI(); saveLocal(); saveTimerState(); syncToCloud();
+  },1000);
+}
+function toggleTimer(){
+  if(!isRunning){
+    isRunning=true; document.getElementById("startBtn").textContent="وقف ⏸️";
+    timerBaseSeconds=seconds; timerBaseCycle=cycleSeconds; timerStartAt=Date.now();
+    saveTimerState(); startIntervalLoop();
+  } else {
+    seconds = getElapsedSeconds();
+    let totalCycle = timerBaseCycle + (seconds - timerBaseSeconds);
+    cycleSeconds = totalCycle % (focusGoalMin*60);
+    isRunning=false; clearInterval(timerInterval);
+    document.getElementById("startBtn").textContent="ابدأ ▶️";
+    saveTimerState(); saveLocal(); syncToCloud(); updateUI();
+  }
+}
+function resetTimer(){ seconds=0; cycleSeconds=0; timerBaseSeconds=0; timerBaseCycle=0; timerStartAt=0; isRunning=false; clearInterval(timerInterval); document.getElementById("startBtn").textContent="ابدأ ▶️"; document.getElementById("myTimer").textContent="00:00:00"; saveTimerState(); updateUI(); }
+function saveSubject(){ myData.subject=document.getElementById("subjectInput").value; myData.topic=document.getElementById("topicInput").value; saveLocal(); syncToCloud(); alert("اتحفظ ✅ صاحبك هيشوفها دلوقتي"); }
+function syncToCloud(){ if(!me) return; db.ref("rooms/dodyy/users/"+me).set({...myData, name:USERS[me].name, timer:seconds, isRunning, updatedAt:Date.now()}); }
+function calcTotals(history, period){ let points=0, minutes=0, trees=0; const today=getTodayKey(), month=getMonthKey(), year=getYearKey(); for(let k in history||{}){ if(period==='day' && k!==today) continue; if(period==='month' && !k.startsWith(month)) continue; if(period==='year' && !k.startsWith(year)) continue; points+=history[k].points||0; minutes+=history[k].minutes||0; trees+=history[k].trees||0; } return {points, minutes, trees}; }
+function listenCloud(){
+  db.ref("rooms/dodyy/users/"+partnerId).on("value", snap=>{
+    const d=snap.val(); if(!d) return;
+    partnerHistory = d.history||{};
+    document.getElementById("partnerTimer").textContent=fmt(d.timer||0);
+    document.getElementById("partnerSubject").textContent=d.subject||"-";
+    document.getElementById("partnerTopic").textContent=d.topic||"-";
+    document.getElementById("partnerTrees").textContent=d.trees||0;
+    document.getElementById("partnerPoints").textContent=d.points||0;
+    document.getElementById("partnerStreak").textContent=d.streak||0;
+    document.getElementById("partnerStatus").textContent=d.isRunning?"بيذاكر دلوقتي 🟢":"مش بيذاكر ⚪";
+    document.getElementById("partnerLast").textContent=d.subject? d.subject+" - "+d.topic : "لسه مبدأش";
+    if(d.avatar){ document.getElementById("partnerAvatar").src=d.avatar; document.getElementById("partnerAvatar").classList.remove("hidden"); document.getElementById("partnerEmoji").classList.add("hidden"); }
+    if(d.name) document.getElementById("partnerName").textContent=d.name;
+    if(d.isRunning && !lastPartnerRunning){ notifyPartnerStarted(); }
+    lastPartnerRunning = !!d.isRunning;
+    renderBoard(d);
+  });
+  db.ref("rooms/dodyy/chat").limitToLast(50).on("value", snap=>{
+    const box=document.getElementById("chatBox"); box.innerHTML="";
+    snap.forEach(c=>{ const m=c.val(); const isMe=m.by===me; const div=document.createElement("div"); div.className="flex "+(isMe?"justify-end":"justify-start");
+      if(m.type==="voice"){ div.innerHTML=`<div class="${isMe?'chat-me':'chat-other'} px-3 py-2 max-w-[80%]"><p class="text-xs opacity-70">${m.by}</p><audio controls src="${m.audio}" class="w-[200px]"></audio></div>`; }
+      else { div.innerHTML=`<div class="${isMe?'chat-me':'chat-other'} px-3 py-2 max-w-[80%]"><p class="text-xs opacity-70">${m.by}</p><p>${m.text}</p></div>`; }
+      box.appendChild(div); }); box.scrollTop=box.scrollHeight;
+  });
+  db.ref("rooms/dodyy/challenges").on("value", snap=>{ renderChallenges(snap.val()||{}) });
+  db.ref("rooms/dodyy/schedule").on("value", snap=>{ scheduleCache=snap.val()||{}; renderSchedule(scheduleCache); });
+  db.ref("rooms/dodyy/trees").on("value", snap=>{ let c=0; snap.forEach(()=>c++); document.getElementById("forestPreview").textContent="🌳 ".repeat(Math.min(c,20))||"🌱"; });
+}
+function updateUI(){
+  document.getElementById("myTimer").textContent=fmt(seconds);
+  document.getElementById("cycleMin").textContent=Math.floor(cycleSeconds/60);
+  document.getElementById("cycleBar").style.width=(cycleSeconds/(focusGoalMin*60)*100)+"%";
+  document.getElementById("goalLabel").textContent=focusGoalMin;
+  document.getElementById("timerStatus").textContent = isRunning ? "شغال الآن... 🟢 حتى لو قفلت الأبب" : "واقف ⏸️ - الداتا محفوظة";
+  document.getElementById("myTrees").textContent=myData.trees;
+  document.getElementById("myPoints").textContent=myData.points;
+  document.getElementById("myPointsTop").textContent=myData.points;
+  document.getElementById("myTodayMin").textContent=myData.todayMin;
+  document.getElementById("myStreak").textContent="🔥 "+myData.streak;
+  document.getElementById("myForest").textContent="🌳 ".repeat(Math.min(myData.trees,50))||"لسه مزرعتش شجر 🌱";
+  document.getElementById("forestTotal").textContent=myData.trees;
+  document.getElementById("forestPoints").textContent=myData.points;
+  document.getElementById("wheelSpins").textContent=myData.wheelSpins||0;
+  if(myData.bonusBreak>0){ document.getElementById("breakInfo").classList.remove("hidden"); document.getElementById("breakMins").textContent=myData.bonusBreak; }
+  renderBoard(null);
+}
+function setBoardPeriod(p){ boardPeriod=p; ["day","month","year"].forEach(x=>document.getElementById("board-"+x).classList.remove("sub-tab-active")); document.getElementById("board-"+p).classList.add("sub-tab-active"); document.getElementById("compareTitle").textContent = p==='day' ? "📊 مقارنة اليوم" : p==='month' ? "📊 مقارنة الشهر" : "📊 مقارنة السنة"; renderBoard(null); }
+function renderBoard(partnerData){
+  const myT = calcTotals(myData.history, boardPeriod);
+  const pT = calcTotals(partnerHistory, boardPeriod);
+  const pStreak = partnerData ? (partnerData.streak||0) : 0;
+  const periodLabel = boardPeriod==='day' ? "اليوم" : boardPeriod==='month' ? "الشهر" : "السنة";
+  document.getElementById("boardCards").innerHTML=`
+    <div class="card p-5 text-center"><div class="text-4xl">${USERS[me].emoji}</div><h3 class="font-black text-xl mt-1">${USERS[me].name} (انت)</h3><p class="mt-2">⭐ ${myT.points} نقطة - ${periodLabel}</p><p>🌳 ${myT.trees} شجرة</p><p>⏱️ ${myT.minutes} دقيقة</p><p>🔥 ${myData.streak} يوم</p></div>
+    <div class="card p-5 text-center"><div class="text-4xl">${USERS[partnerId].emoji}</div><h3 class="font-black text-xl mt-1">${USERS[partnerId].name}</h3><p class="mt-2">⭐ ${pT.points} نقطة - ${periodLabel}</p><p>🌳 ${pT.trees} شجرة</p><p>⏱️ ${pT.minutes} دقيقة</p><p>🔥 ${pStreak} يوم</p></div>`;
+  const max=Math.max(myT.points, pT.points, 1);
+  document.getElementById("compareBars").innerHTML=`
+    <div><div class="flex justify-between text-sm"><span>${USERS[me].name}</span><span>${myT.points}</span></div><div class="bg-[#0B0F14] h-3 rounded-full mt-1"><div class="bg-green-500 h-full rounded-full" style="width:${myT.points/max*100}%"></div></div></div>
+    <div><div class="flex justify-between text-sm"><span>${USERS[partnerId].name}</span><span>${pT.points}</span></div><div class="bg-[#0B0F14] h-3 rounded-full mt-1"><div class="bg-blue-500 h-full rounded-full" style="width:${pT.points/max*100}%"></div></div></div>
+    <p class="text-center font-black mt-3">${myT.points>pT.points?"انت الكسبان 🏆":myT.points<pT.points? USERS[partnerId].name+" كسبان، شد حيلك! 💪":"متعادلين 🤝"}</p>`;
+  let histHtml=""; Object.entries(myData.history||{}).sort().reverse().slice(0,30).forEach(([k,v])=>{ histHtml+=`<div class="flex justify-between bg-[#0B0F14] p-2 rounded-lg"><span>${k}</span><span>⭐ ${v.points} | ⏱️ ${v.minutes} د | 🌳 ${v.trees}</span></div>`; });
+  document.getElementById("historyList").innerHTML = histHtml || "لسه مفيش سجل 🌱";
+}
+function showTab(t){ ["focus","chat","board","challenges","schedule","forest","profile"].forEach(x=>{ document.getElementById("page-"+x).classList.add("hidden"); document.getElementById("tab-"+x).classList.remove("tab-active"); }); document.getElementById("page-"+t).classList.remove("hidden"); document.getElementById("tab-"+t).classList.add("tab-active"); }
+function sendMsg(){ const inp=document.getElementById("chatInput"); const txt=inp.value.trim(); if(!txt) return; db.ref("rooms/dodyy/chat").push({by:me, text:txt, type:"text", time:Date.now()}); inp.value=""; }
+async function toggleVoice(){
+  if(!isRecording){
+    try{ const stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; isRecording=true; recSec=0; document.getElementById("recBtn").textContent="⏹️ اضغط لإرسال الفويس"; document.getElementById("recTime").classList.remove("hidden"); recInterval=setInterval(()=>{ recSec++; document.getElementById("recTime").textContent="● "+fmt(recSec); },1000); mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=()=>{ const blob=new Blob(audioChunks,{type:"audio/webm"}); const reader=new FileReader(); reader.onload=()=>{ db.ref("rooms/dodyy/chat").push({by:me, audio:reader.result, type:"voice", time:Date.now()}); }; reader.readAsDataURL(blob); }; mediaRecorder.start(); }catch(e){ alert("اسمح بالميكروفون 🎤"); }
+  } else { isRecording=false; clearInterval(recInterval); mediaRecorder.stop(); mediaRecorder.stream.getTracks().forEach(t=>t.stop()); document.getElementById("recBtn").textContent="🎤 فويس نوت"; document.getElementById("recTime").classList.add("hidden"); }
+}
+function addChallenge(){ const v=document.getElementById("chalInput").value.trim(); if(!v) return; db.ref("rooms/dodyy/challenges").push({text:v, by:me, done:false, time:Date.now()}); document.getElementById("chalInput").value=""; }
+function renderChallenges(obj){ const list=document.getElementById("challengesList"); list.innerHTML=""; Object.entries(obj).reverse().forEach(([k,c])=>{ list.innerHTML+=`<div class="card p-4 flex justify-between items-center ${c.done?'opacity-60':''}"><div><p class="font-bold ${c.done?'line-through':''}">${c.text}</p><p class="text-xs text-gray-400">من: ${c.by}</p></div><button onclick="toggleChallenge('${k}',${!c.done})" class="bg-green-500 text-black px-4 py-2 rounded-xl font-bold text-sm">${c.done?"ارجع":"خلصته ✅"}</button></div>`; }); }
+function toggleChallenge(k,done){ db.ref("rooms/dodyy/challenges/"+k).update({done}); }
 
-function saveTimer(){
-  localStorage.setItem('swm_startAt', startAt);
-  localStorage.setItem('swm_elapsed', savedElapsed);
-  localStorage.setItem('swm_running', timerRunning ? '1' : '0');
+// ===== الجدول - إضافة + تعديل + مسح =====
+function saveSchedule(){
+  const d=document.getElementById("schDay").value, t=document.getElementById("schTime").value, txt=document.getElementById("schText").value.trim();
+  if(!txt){ alert("اكتب هتذاكر إيه"); return; }
+  if(editingScheduleKey){
+    db.ref("rooms/dodyy/schedule/"+editingScheduleKey).update({day:d, time:t, text:txt, by:me});
+    alert("اتعدل ✅");
+  } else {
+    db.ref("rooms/dodyy/schedule").push({day:d, time:t, text:txt, by:me});
+    alert("اتضاف ✅");
+  }
+  cancelEditSchedule();
 }
-function getElapsed(){
-  if(timerRunning && startAt > 0) return savedElapsed + (Date.now() - startAt);
-  return savedElapsed;
+function editSchedule(key){
+  const s = scheduleCache[key]; if(!s) return;
+  editingScheduleKey = key;
+  document.getElementById("schDay").value = s.day;
+  document.getElementById("schTime").value = s.time;
+  document.getElementById("schText").value = s.text;
+  document.getElementById("scheduleTitle").textContent = "✏️ تعديل حصة";
+  document.getElementById("editingLabel").classList.remove("hidden");
+  document.getElementById("scheduleSaveBtn").textContent = "حفظ التعديل ✅";
+  document.getElementById("scheduleCancelBtn").classList.remove("hidden");
+  showTab('schedule');
+  window.scrollTo({top:0, behavior:'smooth'});
 }
-function drawTimer(){
-  let totalSec = Math.floor(getElapsed()/1000);
-  let h = String(Math.floor(totalSec/3600)).padStart(2,'0');
-  let m = String(Math.floor(totalSec%3600/60)).padStart(2,'0');
-  let s = String(totalSec%60).padStart(2,'0');
-  document.getElementById('timerText').textContent = h+':'+m+':'+s;
-  document.getElementById('timerStatus').textContent = timerRunning ? 'شغال الآن... 🟢 حتى لو قفلت الموبايل' : 'واقف ⏸️';
+function deleteSchedule(key){
+  if(!confirm("تمسح الحصة دي؟")) return;
+  db.ref("rooms/dodyy/schedule/"+key).remove();
 }
-function startTimer(){
-  if(timerRunning) return;
-  timerRunning = true;
-  startAt = Date.now();
-  saveTimer(); drawTimer();
-  clearInterval(timerInt);
-  timerInt = setInterval(()=>{ drawTimer(); saveTimer(); }, 1000);
+function cancelEditSchedule(){
+  editingScheduleKey = null;
+  document.getElementById("schText").value = "";
+  document.getElementById("scheduleTitle").textContent = "📅 اعمل جدول";
+  document.getElementById("editingLabel").classList.add("hidden");
+  document.getElementById("scheduleSaveBtn").textContent = "+ اضافة";
+  document.getElementById("scheduleCancelBtn").classList.add("hidden");
 }
-function pauseTimer(){
-  if(!timerRunning) return;
-  savedElapsed = getElapsed();
-  timerRunning = false;
-  clearInterval(timerInt);
-  saveTimer(); drawTimer();
+function renderSchedule(obj){
+  const list=document.getElementById("scheduleList"); list.innerHTML="";
+  if(!Object.keys(obj).length){ list.innerHTML = '<p class="text-center text-gray-400 text-sm">لسه مفيش جدول، حط أول حصة فوق 👆</p>'; return; }
+  Object.entries(obj).forEach(([k,s])=>{
+    list.innerHTML+=`<div class="card p-3 flex justify-between items-center gap-2">
+      <span><b>${s.day}</b> - ${s.time} - ${s.text} <span class="text-xs text-gray-400">(${s.by})</span></span>
+      <div class="flex gap-1 shrink-0">
+        <button onclick="editSchedule('${k}')" class="bg-yellow-500 text-black px-3 py-1.5 rounded-lg font-bold text-xs">✏️ تعديل</button>
+        <button onclick="deleteSchedule('${k}')" class="bg-red-500/20 text-red-400 px-3 py-1.5 rounded-lg font-bold text-xs">🗑️ مسح</button>
+      </div>
+    </div>`;
+  });
 }
-function resetTimer(){
-  savedElapsed = 0; timerRunning = false;
-  clearInterval(timerInt); saveTimer(); drawTimer();
+function shareForest(){
+  const canvas=document.createElement("canvas"); canvas.width=1080; canvas.height=1080; const ctx=canvas.getContext("2d"); ctx.fillStyle="#0B0F14"; ctx.fillRect(0,0,1080,1080); ctx.fillStyle="#fff"; ctx.font="900 80px Cairo, sans-serif"; ctx.textAlign="center"; ctx.fillText("🌳 dodyy - The Doctors", 540, 120); ctx.font="700 45px Cairo, sans-serif"; ctx.fillText(USERS[me].name+" - My Forest", 540, 200); ctx.font="60px sans-serif"; let x=60, y=300; const trees=Math.min(myData.trees, 40); for(let i=0;i<trees;i++){ ctx.fillText("🌳", x, y); x+=150; if(x>950){ x=60; y+=140; } } if(trees===0) ctx.fillText("🌱 Start planting today!", 540, 400); ctx.fillStyle="#22c55e"; ctx.font="900 50px Cairo, sans-serif"; ctx.fillText("🌳 "+myData.trees+" Trees  |  ⭐ "+myData.points+" Points  |  🔥 "+myData.streak+" Streak", 540, 950); ctx.fillStyle="#888"; ctx.font="30px sans-serif"; ctx.fillText("Made with dodyy", 540, 1010);
+  canvas.toBlob(async (blob)=>{ const file=new File([blob], "dodyy-forest.png", {type:"image/png"}); if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:"My dodyy Forest", text:"شوف غابتي في dodyy 🌳"}); }catch(e){} } else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="dodyy-forest.png"; a.click(); alert("الصورة اتحملت 📸"); } });
 }
-function finishSession(){
-  let totalMins = Math.floor(getElapsed()/60000);
-  if(totalMins < 1){ alert('ذاكر دقيقة على الأقل عشان تتحفظ'); return; }
-  let name = document.getElementById('sessionName').value || 'جلسة مذاكرة';
-  let subject = document.getElementById('sessionSubject').value;
-  sessions.push({name:name, subject:subject, mins:totalMins, date:new Date().toDateString(), time:new Date().toLocaleTimeString()});
-  points += totalMins;
-  streak = Math.max(streak, 1);
-  saveAll();
-  resetTimer();
-  alert('اتحفظت ✅ + ' + totalMins + ' نقطة');
-}
-
-// أول ما يفتح - كمّل من مكان ما وقفت
-drawTimer(); updateTop();
-if(timerRunning){ timerInt = setInterval(()=>{ drawTimer(); saveTimer(); }, 1000); }
-
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) drawTimer(); });
-window.addEventListener('pagehide', ()=>{ if(timerRunning) savedElapsed = getElapsed(); saveTimer(); saveAll(); });
-window.addEventListener('beforeunload', ()=>{ if(timerRunning) savedElapsed = getElapsed(); saveTimer(); saveAll(); });
-
-// ============ باقي الدوال ============
-function show(id){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  let btn = document.getElementById('btn-'+id); if(btn) btn.classList.add('active');
-}
-function sendMsg(){
-  let inp = document.getElementById('chatInput');
-  if(!inp.value.trim()) return;
-  chat.push({name:user.name, text:inp.value});
-  inp.value=''; saveAll();
-}
-function saveExam(){
-  let d = document.getElementById('examDate').value;
-  if(!d) return;
-  localStorage.setItem('swm_exam', d);
-  updateExam();
-}
-function updateExam(){
-  let d = localStorage.getItem('swm_exam');
-  if(d){ document.getElementById('examDate').value = d; let diff = Math.ceil((new Date(d) - new Date())/86400000); document.getElementById('examCount').textContent = 'فاضل ' + diff + ' يوم'; }
-}
-updateExam();
-function clearAllData(){
-  if(!confirm('متأكد تمسح كل الداتا؟')) return;
-  ['swm_points','swm_sessions','swm_chat','swm_streak','swm_elapsed','swm_startAt','swm_running'].forEach(k=>localStorage.removeItem(k));
-  location.reload();
-}
-function logout(){
-  localStorage.removeItem('swm_user');
-  location.reload();
-}
+window.addEventListener('pagehide', ()=>{ if(me){ if(isRunning) seconds=getElapsedSeconds(); saveTimerState(); saveLocal(); } });
+window.addEventListener('beforeunload', ()=>{ if(me){ if(isRunning) seconds=getElapsedSeconds(); saveTimerState(); saveLocal(); } });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && me && isRunning){ seconds=getElapsedSeconds(); updateUI(); } });
+window.onload=()=>{
+  const savedLang=localStorage.getItem("dodyy_lang"); if(savedLang){ currentLang=savedLang; document.getElementById("langBtn").textContent = currentLang==='ar' ? 'EN 🇺🇸' : 'عربي 🇪🇬'; document.documentElement.dir=currentLang==='ar'?'rtl':'ltr'; }
+  const savedId = localStorage.getItem("dodyy_saved_id"); const savedPass = localStorage.getItem("dodyy_saved_pass");
+  if(savedId && savedPass && getUsers()[savedId]){ document.getElementById("loginId").value = savedId; document.getElementById("loginPass").value = savedPass; login(); }
+  showDailyTip();
+};
 </script>
 </body>
 </html>
