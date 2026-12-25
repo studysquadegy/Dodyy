@@ -139,16 +139,16 @@ input,select,textarea{background:#0B0F14!important;border:1px solid #2A3648!impo
 
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyDUMMY-REPLACE-WITH-YOUR-KEY",
-  authDomain: "dodyy-app.firebaseapp.com",
-  databaseURL: "https://dodyy-app-default-rtdb.firebaseio.com",
-  projectId: "dodyy-app",
-  storageBucket: "dodyy-app.appspot.com",
-  messagingSenderId: "0000000000",
-  appId: "1:0000000000:web:0000000000"
+  apiKey: "AIzaSyBk6MDSUo4Ljfp5mIJGTZX7hcn8taIgz8I",
+  authDomain: "dodyy-c6d88.firebaseapp.com",
+  databaseURL: "https://dodyy-c6d88-default-rtdb.firebaseio.com",
+  projectId: "dodyy-c6d88",
+  storageBucket: "dodyy-c6d88.firebasestorage.app",
+  messagingSenderId: "42452078986",
+  appId: "1:42452078986:web:a46db57beedb520da1f873"
 };
-let db=null;
-try{ firebase.initializeApp(firebaseConfig); db=firebase.database(); }catch(e){ console.log("local mode"); }
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
 
 const USERS = {
   "hamodyy": {pass:"1322010", name:"Hamodyy", emoji:"🦁"},
@@ -192,16 +192,15 @@ function toggleTimer(){
     timerInterval=setInterval(()=>{
       seconds++; cycleSeconds++;
       if(seconds%60===0){ myData.points+=1; myData.todayMin+=1; }
-      if(cycleSeconds>=25*60){ myData.trees+=1; cycleSeconds=0; alert("🌳 عااااش! زرعت شجرة جديدة!"); if(db) db.ref("rooms/dodyy/trees").push({by:me, time:Date.now()}); }
+      if(cycleSeconds>=25*60){ myData.trees+=1; cycleSeconds=0; alert("🌳 عااااش! زرعت شجرة جديدة!"); db.ref("rooms/dodyy/trees").push({by:me, time:Date.now()}); }
       updateUI(); saveLocal(); syncToCloud();
     },1000);
   } else { isRunning=false; clearInterval(timerInterval); document.getElementById("startBtn").textContent="ابدأ ▶️"; saveLocal(); syncToCloud(); }
 }
 function resetTimer(){ seconds=0; cycleSeconds=0; document.getElementById("myTimer").textContent="00:00:00"; updateUI(); }
 function saveSubject(){ myData.subject=document.getElementById("subjectInput").value; myData.topic=document.getElementById("topicInput").value; saveLocal(); syncToCloud(); alert("اتحفظ ✅ صاحبك هيشوفها دلوقتي"); }
-function syncToCloud(){ if(!db) return; db.ref("rooms/dodyy/users/"+me).set({...myData, name:USERS[me].name, timer:seconds, isRunning, updatedAt:Date.now()}); }
+function syncToCloud(){ db.ref("rooms/dodyy/users/"+me).set({...myData, name:USERS[me].name, timer:seconds, isRunning, updatedAt:Date.now()}); }
 function listenCloud(){
-  if(!db) return;
   db.ref("rooms/dodyy/users/"+partnerId).on("value", snap=>{
     const d=snap.val(); if(!d) return;
     document.getElementById("partnerTimer").textContent=fmt(d.timer||0);
@@ -239,7 +238,7 @@ function updateUI(){
   document.getElementById("myForest").textContent="🌳 ".repeat(Math.min(myData.trees,50))||"لسه مزرعتش شجر، ابدأ دلوقتي 🌱";
   document.getElementById("forestTotal").textContent=myData.trees;
   document.getElementById("forestPoints").textContent=myData.points;
-  if(db) renderBoard(null);
+  renderBoard(null);
 }
 function renderBoard(partnerData){
   const p = partnerData || {points:0,trees:0,todayMin:0,streak:0,name:USERS[partnerId].name};
@@ -258,7 +257,7 @@ function showTab(t){
 }
 function sendMsg(){
   const inp=document.getElementById("chatInput"); const txt=inp.value.trim(); if(!txt) return;
-  if(db) db.ref("rooms/dodyy/chat").push({by:me, text:txt, type:"text", time:Date.now()});
+  db.ref("rooms/dodyy/chat").push({by:me, text:txt, type:"text", time:Date.now()});
   inp.value="";
 }
 async function toggleVoice(){
@@ -272,7 +271,7 @@ async function toggleVoice(){
       mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
       mediaRecorder.onstop=()=>{
         const blob=new Blob(audioChunks,{type:"audio/webm"});
-        const reader=new FileReader(); reader.onload=()=>{ if(db) db.ref("rooms/dodyy/chat").push({by:me, audio:reader.result, type:"voice", time:Date.now()}); };
+        const reader=new FileReader(); reader.onload=()=>{ db.ref("rooms/dodyy/chat").push({by:me, audio:reader.result, type:"voice", time:Date.now()}); };
         reader.readAsDataURL(blob);
       };
       mediaRecorder.start();
@@ -285,7 +284,7 @@ async function toggleVoice(){
 }
 function addChallenge(){
   const v=document.getElementById("chalInput").value.trim(); if(!v) return;
-  if(db) db.ref("rooms/dodyy/challenges").push({text:v, by:me, done:false, time:Date.now()});
+  db.ref("rooms/dodyy/challenges").push({text:v, by:me, done:false, time:Date.now()});
   document.getElementById("chalInput").value="";
 }
 function renderChallenges(obj){
@@ -294,10 +293,10 @@ function renderChallenges(obj){
     list.innerHTML+=`<div class="card p-4 flex justify-between items-center ${c.done?'opacity-60':''}"><div><p class="font-bold ${c.done?'line-through':''}">${c.text}</p><p class="text-xs text-gray-400">من: ${c.by} ${c.done?"✅ خلص":"⏳ لسه"}</p></div><button onclick="toggleChallenge('${k}',${!c.done})" class="bg-green-500 text-black px-4 py-2 rounded-xl font-bold text-sm">${c.done?"ارجع":"خلصته ✅"}</button></div>`;
   });
 }
-function toggleChallenge(k,done){ if(db) db.ref("rooms/dodyy/challenges/"+k).update({done}); }
+function toggleChallenge(k,done){ db.ref("rooms/dodyy/challenges/"+k).update({done}); }
 function addSchedule(){
   const d=document.getElementById("schDay").value, t=document.getElementById("schTime").value, txt=document.getElementById("schText").value.trim(); if(!txt) return;
-  if(db) db.ref("rooms/dodyy/schedule").push({day:d, time:t, text:txt, by:me});
+  db.ref("rooms/dodyy/schedule").push({day:d, time:t, text:txt, by:me});
   document.getElementById("schText").value="";
 }
 function renderSchedule(obj){
